@@ -1,19 +1,16 @@
-# Petshop — Etapas 1 a 4 (Java)
+# VetPetShop — Sistema de Gerenciamento de PetShop e Clínica Veterinária
 
-Implementação Java do modelo UML aprovado (v2 — 22 classes + 4 enums).
+**Disciplina:** IMD0040 — Linguagem de Programação II
+**Repositório:** https://github.com/Francisco7788/vetpetshop
+**Turma/horário para apresentação:** (preencher com a planilha dos grupos)
 
-- **Etapa 1** — entidades básicas com atributos privados e construtores que validam.
-- **Etapa 2** — máquina de estados do agendamento e o primeiro service com
-  regra de negócio de verdade (conflito de agenda) + exceções personalizadas.
-- **Etapa 3** — vendas: os dois polimorfismos (preço de serviço e forma de
-  pagamento), o XOR do ItemVenda, validade/estoque, troco, troca com prazo
-  e comissão de veterinário.
-- **Etapa 4** — atendimento (`Atendimento` + `realizarConsulta`), camada de
-  persistência (`Repositorio` com arquivo binário — requisito 1.h), ids das
-  entidades e **BigDecimal em todo o dinheiro**.
+##  Equipe
 
-Compilado e testado como **Java 8** (roda em qualquer JDK 8 ou superior, sem
-dependências externas).
+| Nome | Matrícula |
+|---|---|
+| Francisco ... | 202xxxxxxx |
+| (integrante 3) | 202xxxxxxx |
+| (integrante 4) | 202xxxxxxx |
 
 ## Como compilar e rodar
 
@@ -51,61 +48,6 @@ nomes entre códigos de origens diferentes — é por isso que a linguagem tem
 `java.util` (Oracle), `org.junit` (junit.org), `com.google.common` (Google).
 Para compilar/rodar com pacotes, usa-se o nome completo:
 `java -cp out br.com.petshop.teste.TesteVenda`.
-
-## Etapa 1 — entidades básicas (validação de dado)
-
-Atributos privados; construtores e setters validam (impossível existir objeto
-inválido): nome/endereço/matrícula/CRMV não vazios, CPF com 11 dígitos, idade
-não negativa, peso maior que zero, raça/pelagem não vazias, senha com ao menos
-6 caracteres (guarda só o hash SHA-256), horário com fim depois do início.
-
-## Etapa 2 — máquina de estados do agendamento
-
-- **`StatusAgendamento`** carrega a tabela de transições do diagrama de
-  estados: `AGENDADO -> CONFIRMADO ou CANCELADO`, `CONFIRMADO ->
-  EM_ATENDIMENTO, FALTOU ou CANCELADO`, `EM_ATENDIMENTO -> CONCLUIDO`;
-  `CONCLUIDO/CANCELADO/FALTOU` são finais. `isAtivo()` diz se o agendamento
-  ainda "segura" a agenda do veterinário.
-- **`AgendamentoService`**: conflito de agenda (`HorarioConflitanteException`),
-  confirmação até 24h antes, check-in só no dia e só de CONFIRMADO,
-  cancelamento com motivo que devolve o horário.
-
-## Etapa 3 — vendas
-
-- **Polimorfismo de preço** (`Servico.calcularPreco()`):
-  `ConsultaVeterinaria` (fixo), `BanhoETosa` (base × fator do `Porte`:
-  1.00/1.50/2.00), `Hospedagem` (diária × dias, área VIP × 1.50).
-- **Polimorfismo de pagamento** (`Pagamento.calcularTroco()`):
-  `Dinheiro` aceita a mais e devolve troco; `Cartao` e `Pix` cobram o valor
-  exato; a menos é recusado (`PagamentoInsuficienteException`).
-- **`ItemVenda` (XOR do UML)**: cada item referencia OU produto OU serviço —
-  nunca os dois, nunca nenhum. O preço unitário congela na hora da venda.
-- **`Produto`**: `isVencido()` (validade antes de hoje), `baixarEstoque`
-  (`EstoqueInsuficienteException`), `isEstoqueBaixo` (mínimo).
-- **`StatusVenda`** (máquina de estados): `ABERTA -> PAGA ou CANCELADA`,
-  `PAGA -> TROCADA`; `CANCELADA/TROCADA` são finais.
-- **`VendaService`**: validade (`ProdutoVencidoException`), estoque,
-  pagamento/troco, cancelamento e troca devolvendo estoque, prazo de troca
-  de 7 dias.
-- **`Cliente.isInadimplente()`**: venda ABERTA (não paga) torna o cliente
-  inadimplente — e o `AgendamentoService` bloqueia novos agendamentos.
-- **`Funcionario.calcularSalario()`**: salário base; `Veterinario`
-  sobrescreve com 10% de comissão sobre as vendas pagas que realizou.
-
-## Etapa 4 — atendimento, ids e persistência
-
-- **`Atendimento`** (a 22ª e última classe do UML): gerado por
-  `Veterinario.realizarConsulta(agendamento, diagnostico)`, que exige o
-  agendamento EM_ATENDIMENTO (com check-in feito) e do próprio veterinário;
-  guarda o diagnóstico e CONCLUI o agendamento — pela máquina de estados,
-  cada agendamento gera no máximo um atendimento.
-- **`Repositorio`** (camada de persistência, requisito 1.h): guarda todo o
-  estado (clientes, animais, funcionários, produtos, serviços,
-  agendamentos, vendas, atendimentos) em **arquivo binário** por
-  serialização de objetos (`petshop.dat`); primeira execução (sem arquivo)
-  começa com repositório novo. Também é quem **atribui os ids**.
-- Os services agora registram tudo no `Repositorio` (as listas deixaram de
-  ser "só em memória").
 
 ## Dinheiro é BigDecimal (nunca double)
 
@@ -180,6 +122,51 @@ estoque, pagamento).
     máximo um atendimento por agendamento (a máquina de estados garante).
 24. Diagnóstico é obrigatório no atendimento.
 
+## Regras identificadas, mas não implementadas
+
+- Cancelamento tardio de agendamento CONFIRMADO (menos de 24h) com cobrança
+  de no-show.
+- Inadimplência por prazo: hoje qualquer venda aberta bloqueia o agendamento;
+  o ideal é considerar quanto tempo ela está aberta.
+- Plano de fidelidade do cliente com desconto em serviços.
+- Limite de capacidade física (canis/áreas) na hospedagem.
+- Controle de dose e agenda de retorno automático para vacinas.
+
+## Situações de risco (situação → problema → impacto → mitigação)
+
+1. **Conflito de agenda simultâneo.** Situação: dois recepcionistas agendam
+   simultaneamente o último horário disponível do veterinário. Problema: o
+   `AgendamentoService.agendar()` verifica `HorarioDisponivel.ocupado` e os
+   conflitos e só depois grava; entre a verificação e a gravação, a outra
+   chamada também passa. Impacto: duas consultas no mesmo horário, e um
+   cliente é atendido fora do horário ou dispensado. Mitigação: (no escopo
+   atual, single-thread, o bloco é atômico; com múltiplos acessos) lock
+   otimista/versão no registro do horário, recusando a segunda gravação com
+   `HorarioConflitanteException`. Classes: `AgendamentoService`,
+   `HorarioDisponivel`, `Agendamento`.
+2. **Corrupção do arquivo de dados.** Situação: o programa é fechado ou
+   perde energia no meio de `Repositorio.salvarEmArquivo()`. Problema: a
+   gravação fica pela metade. Impacto: `petshop.dat` ilegível
+   (`StreamCorruptedException`) e perda de todo o estado na próxima
+   execução. Mitigação: gravar em arquivo temporário e renomear
+   atomicamente; validar o arquivo ao carregar. Classes: `Repositorio`.
+3. **Igualdade por id antes da persistência.** Situação: entidade criada mas
+   ainda sem `id` é comparada com outra igual (ex.: `contains` de animal).
+   Problema: `equals` por id retorna falso sem id. Impacto: duplicados ou
+   rejeição indevida de operação válida. Mitigação: id atribuído pelo
+   `Repositorio` no ato do cadastro e testes de regressão cobrindo as duas
+   pontas. Classes: `Repositorio`, `Pessoa`, `Animal`.
+4. **Veterinário não registrado no repositório.** Situação: agendar com um
+   `Veterinario` recém-criado que não passou por `Repositorio.salvar()`.
+   Problema: a igualdade por identidade faz
+   `existente.getVeterinario().equals(veterinario)` falhar, e o loop de
+   conflito não enxerga os agendamentos dele. Impacto: sobreposição de
+   agenda silenciosa (sem exceção, sem aviso). Mitigação: validar que o
+   veterinário existe no repositório antes de agendar, ou comparar por
+   CRMV. Classes: `AgendamentoService`, `Repositorio`, `Veterinario`.
+5. **(completar pelo grupo)** Situação: ... Problema: ... Impacto: ...
+   Mitigação: ... Classes: ...
+
 ## Decisões de implementação
 
 1. **`id` (Long)**: não está no UML porque é detalhe de persistência — quem
@@ -210,7 +197,7 @@ estoque, pagamento).
    (persistência + ids) / teste (demonstrações). Falta a camada de
    apresentação (menu, etapa 5).
 
-## Verificação (executada no sandbox: JDK 21, compilado como Java 8)
+## Verificação (JDK 21, compilado como Java 8)
 
 | Teste | Resultado |
 |---|---|
@@ -227,7 +214,11 @@ veterinária ainda é `Veterinario` — polimorfismo sobrevive à serialização
 o `contains` reconhece outra instância com o mesmo id (bug do equals
 coberto por regressão); comissão exata 5015.00 com BigDecimal.
 
-## Próxima etapa (proposta)
+## 🗺️ Diagrama de Classes (UML)
+
+> 
+
+## Próxima etapa 
 
 5. **Menu de apresentação**: `Main` com login (`Usuario`), cadastros,
    agenda, vendas e trocas, salvando no `Repositorio` ao sair.
