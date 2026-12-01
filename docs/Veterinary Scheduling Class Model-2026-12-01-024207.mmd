@@ -1,0 +1,239 @@
+classDiagram
+  direction TB
+
+  class Pessoa {
+    <<abstract>>
+    #Long id
+    #String nome
+    #String cpf
+    +setNome(nome)
+    +equals(outro)
+  }
+  class Cliente {
+    -String endereco
+    +cadastrarAnimal(animal)
+    +removerAnimal(animal)
+    +isInadimplente() boolean
+  }
+  class Funcionario {
+    -String matricula
+    -BigDecimal salario
+    +calcularSalario() BigDecimal
+    +totalVendasPagas() BigDecimal
+  }
+  class Veterinario {
+    -String crmv
+    -String especialidade
+    +ofertarHorario(inicio, fim)
+    +realizarConsulta(agendamento, diagnostico)
+    +calcularSalario() BigDecimal
+  }
+  class Usuario {
+    -String login
+    -String senhaHash
+    -boolean ativo
+    +autenticar(login, senha) boolean
+    +desativar()
+  }
+  class Perfil {
+    <<enumeration>>
+    ADMIN
+    VETERINARIO
+    RECEPCIONISTA
+  }
+  class Animal {
+    <<abstract>>
+    #Long id
+    #String nome
+    #int idade
+    #double peso
+    +equals(outro)
+  }
+  class Cachorro {
+    -String raca
+  }
+  class Gato {
+    -String pelagem
+  }
+  class HorarioDisponivel {
+    -LocalDateTime inicio
+    -LocalDateTime fim
+    -boolean ocupado
+    +conflitaCom(outro) boolean
+    +ocupar()
+    +liberar()
+  }
+  class Agendamento {
+    -Long id
+    -LocalDateTime dataHora
+    -String motivoCancelamento
+    +confirmar()
+    +iniciarAtendimento()
+    +registrarFalta()
+    +concluir()
+    +cancelar(motivo)
+  }
+  class StatusAgendamento {
+    <<enumeration>>
+    AGENDADO
+    CONFIRMADO
+    EM_ATENDIMENTO
+    CONCLUIDO
+    CANCELADO
+    FALTOU
+    +podeTransicionarPara(destino)
+    +isAtivo() boolean
+  }
+  class Atendimento {
+    -Long id
+    -LocalDateTime dataHora
+    -String diagnostico
+  }
+  class Produto {
+    -Long id
+    -BigDecimal preco
+    -int estoque
+    -int estoqueMinimo
+    -LocalDate dataValidade
+    +isVencido() boolean
+    +isEstoqueBaixo() boolean
+    +baixarEstoque(qtd)
+    +reporEstoque(qtd)
+  }
+  class ItemVenda {
+    -int quantidade
+    -BigDecimal precoUnitario
+    +getSubtotal() BigDecimal
+    +isDeProduto() boolean
+  }
+  class Servico {
+    <<abstract>>
+    -String descricao
+    -BigDecimal precoBase
+    +calcularPreco() BigDecimal
+  }
+  class ConsultaVeterinaria
+  class BanhoETosa {
+    -Porte porte
+  }
+  class Hospedagem {
+    -int dias
+    -boolean areaVip
+  }
+  class Porte {
+    <<enumeration>>
+    PEQUENO
+    MEDIO
+    GRANDE
+    +getFator() BigDecimal
+  }
+  class Venda {
+    -Long id
+    -LocalDateTime dataHora
+    -LocalDateTime dataPagamento
+    -String motivoTroca
+    +addItem(item)
+    +calcularTotal() BigDecimal
+    +pagar(pagamento)
+    +cancelar()
+    +trocar(motivo)
+  }
+  class StatusVenda {
+    <<enumeration>>
+    ABERTA
+    PAGA
+    CANCELADA
+    TROCADA
+    +podeTransicionarPara(destino)
+    +isEstadoFinal() boolean
+  }
+  class Pagamento {
+    <<abstract>>
+    -BigDecimal valor
+    +calcularTroco(valorPago) BigDecimal
+    +getDescricao() String
+  }
+  class Dinheiro
+  class Cartao
+  class Pix
+  class Repositorio {
+    -List clientes
+    -List funcionarios
+    -List produtos
+    -List servicos
+    -List agendamentos
+    -List vendas
+    -List atendimentos
+    +salvar(obj)
+    +remover(produto)
+    +remover(dono, animal)
+    +salvarEmArquivo()
+    +carregarDeArquivo()$ Repositorio
+  }
+  class AgendamentoService {
+    -Repositorio repositorio
+    +agendar(cliente, animal, vet, horario)
+    +confirmar(ag)
+    +checkIn(ag)
+    +cancelar(ag, motivo)
+  }
+  class VendaService {
+    -Repositorio repositorio
+    +abrirVenda(cliente, vendedor)
+    +addItem(venda, produto, qtd)
+    +pagar(venda, pagamento, valorPago)
+    +cancelar(venda)
+    +trocar(venda, motivo)
+  }
+  class HorarioConflitanteException
+  class TransicaoInvalidaException
+  class ProdutoVencidoException
+  class EstoqueInsuficienteException
+  class PagamentoInsuficienteException
+
+  Pessoa <|-- Cliente
+  Pessoa <|-- Funcionario
+  Funcionario <|-- Veterinario
+  Animal <|-- Cachorro
+  Animal <|-- Gato
+  Servico <|-- ConsultaVeterinaria
+  Servico <|-- BanhoETosa
+  Servico <|-- Hospedagem
+  Pagamento <|-- Dinheiro
+  Pagamento <|-- Cartao
+  Pagamento <|-- Pix
+
+  Funcionario "1" --> "0..1" Usuario : possui
+  Usuario --> Perfil : tem
+  Cliente "1" *-- "0..*" Animal : possui
+  Veterinario "1" --> "0..*" HorarioDisponivel : oferta
+  Cliente "1" --> "0..*" Agendamento : solicita
+  Animal "1" --> "0..*" Agendamento : para
+  Veterinario "1" --> "0..*" Agendamento : atende
+  Agendamento "1" --> "1" HorarioDisponivel : reserva
+  Agendamento --> StatusAgendamento : status
+  Veterinario "1" --> "0..*" Atendimento : realiza
+  Atendimento "1" --> "1" Agendamento : origem
+  Cliente "1" --> "0..*" Venda : realiza
+  Funcionario "1" --> "0..*" Venda : vende
+  Venda "1" *-- "1..*" ItemVenda : contem
+  Venda "1" --> "0..1" Pagamento : pagoPor
+  Venda --> StatusVenda : status
+  ItemVenda "1" --> "0..1" Produto : produto
+  ItemVenda "1" --> "0..1" Servico : servico
+  BanhoETosa --> Porte : usa
+  Repositorio "1" *-- "0..*" Pessoa : guarda
+  Repositorio "1" *-- "0..*" Animal : guarda
+  Repositorio "1" *-- "0..*" Produto : guarda
+  Repositorio "1" *-- "0..*" Servico : guarda
+  Repositorio "1" *-- "0..*" Agendamento : guarda
+  Repositorio "1" *-- "0..*" Venda : guarda
+  Repositorio "1" *-- "0..*" Atendimento : guarda
+  AgendamentoService --> Repositorio : usa
+  VendaService --> Repositorio : usa
+  AgendamentoService ..> HorarioConflitanteException : lança
+  AgendamentoService ..> TransicaoInvalidaException : lança
+  VendaService ..> ProdutoVencidoException : lança
+  VendaService ..> EstoqueInsuficienteException : lança
+  VendaService ..> PagamentoInsuficienteException : lança
+  VendaService ..> TransicaoInvalidaException : lança
