@@ -63,12 +63,16 @@ public class TestePersistencia {
 
         Cliente maria = new Cliente("Maria Silva", "12345678901", "Rua das Flores, 10");
         repositorio.salvar(maria);
+        verificar("cliente ganhou id do repositório (pessoa também)", maria.getId() != null);
         Funcionario paulo = new Funcionario("Paulo Souza", "33322211100", "F100",
                 new BigDecimal("2500.00"));
         Veterinario ana = new Veterinario("Dra. Ana Souza", "98765432100", "F001",
                 new BigDecimal("5000.00"), "CRMV-SP-12345", "Clínica geral");
         repositorio.salvar(paulo);
         repositorio.salvar(ana);
+        verificar("funcionários ganharam id do repositório (pessoas dividem a sequência)",
+                paulo.getId() != null && ana.getId() != null
+                        && !paulo.getId().equals(ana.getId()));
 
         Cachorro rex = new Cachorro("Rex", 5, 12.5, "Labrador");
         repositorio.salvar(maria, rex);
@@ -148,6 +152,23 @@ public class TestePersistencia {
                 !mariaCarregada.getAnimais().contains(rexSemId));
 
         System.out.println();
+        System.out.println("--- Regressão do equals de PESSOA (conflito de agenda) ---");
+        // O teste de conflito compara veterinários por equals: com id, uma
+        // instância RECREADA da mesma veterinária é reconhecida (antes, com
+        // id sempre nulo, a regra falhava em silêncio).
+        Veterinario outraInstanciaDaAna = new Veterinario("Dra. Ana Souza", "98765432100",
+                "F001", new BigDecimal("5000.00"), "CRMV-SP-12345", "Clínica geral");
+        outraInstanciaDaAna.setId(ana.getId());
+        verificar("instância recriada da veterinária é igual (equals por id)",
+                outraInstanciaDaAna.equals(ana));
+        verificar("funcionários reconhecem OUTRA instância com o mesmo id",
+                carregado.getFuncionarios().contains(outraInstanciaDaAna));
+        esperarErro(IllegalStateException.class,
+                "salvar a mesma cliente duas vezes", () -> repositorio.salvar(maria));
+        esperarErro(IllegalStateException.class,
+                "salvar o mesmo produto duas vezes", () -> repositorio.salvar(racao));
+
+        System.out.println();
         System.out.println("--- Dados de volta com o estado certo ---");
         Produto racaoCarregada = carregado.getProdutos().get(0);
         verificar("estoque sobreviveu (10 - 2 vendidos = 8)",
@@ -213,6 +234,24 @@ public class TestePersistencia {
             falhou++;
             System.out.println("FALHOU " + descricao + " -> esperado R$ "
                     + esperado.toPlainString() + ", obtido R$ " + obtido.toPlainString());
+        }
+    }
+
+    private static void esperarErro(Class<? extends RuntimeException> tipo,
+                                    String descricao, Runnable acao) {
+        try {
+            acao.run();
+            falhou++;
+            System.out.println("FALHOU " + descricao + " (nenhuma exceção foi lançada)");
+        } catch (RuntimeException e) {
+            if (tipo.isInstance(e)) {
+                ok++;
+                System.out.println("OK   " + descricao + " -> " + e.getMessage());
+            } else {
+                falhou++;
+                System.out.println("FALHOU " + descricao + " -> exceção errada: "
+                        + e.getClass().getSimpleName() + ": " + e.getMessage());
+            }
         }
     }
 }
