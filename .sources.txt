@@ -3,6 +3,8 @@ src/br/com/petshop/exception/EstoqueInsuficienteException.java
 src/br/com/petshop/exception/ProdutoVencidoException.java
 src/br/com/petshop/exception/TransicaoInvalidaException.java
 src/br/com/petshop/exception/PagamentoInsuficienteException.java
+src/br/com/petshop/ui/Main.java
+src/br/com/petshop/ui/Entrada.java
 src/br/com/petshop/model/Gato.java
 src/br/com/petshop/model/Funcionario.java
 src/br/com/petshop/model/Cartao.java

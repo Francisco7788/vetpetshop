@@ -39,6 +39,11 @@ public final class Entrada {
         }
     }
 
+    /** Lê um texto que pode vir vazio (usado no login: vazio = sair). */
+    public static String lerTextoOpcional() {
+        return SC.nextLine().trim();
+    }
+
     public static int lerInt(String rotulo) {
         while (true) {
             System.out.print(rotulo + ": ");

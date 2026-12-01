@@ -45,6 +45,20 @@ public class Cliente extends Pessoa {
         animais.add(animal);
     }
 
+    /**
+     * Remove o animal da lista deste cliente (usado pelo Repositorio.remover).
+     * O histórico de agendamentos/atendimentos antigos continua intacto.
+     */
+    public void removerAnimal(Animal animal) {
+        if (animal == null) {
+            throw new IllegalArgumentException("Animal não pode ser nulo");
+        }
+        if (!animais.remove(animal)) {
+            throw new IllegalArgumentException(
+                    "Animal não cadastrado para este cliente: " + animal.getNome());
+        }
+    }
+
     /** Animais do cliente (somente leitura; use cadastrarAnimal para incluir). */
     public List<Animal> getAnimais() {
         return Collections.unmodifiableList(animais);

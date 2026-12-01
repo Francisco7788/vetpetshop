@@ -5,4 +5,4 @@ if not exist out (
   echo Rode compilar.bat primeiro.
   exit /b 1
 )
-java -cp out br.com.petshop.apresentacao.Main
+java -cp out br.com.petshop.ui.Main

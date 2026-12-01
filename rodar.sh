@@ -7,4 +7,4 @@ if [ ! -d out ]; then
   echo 'Rode ./compilar.sh primeiro (ou compile: javac -encoding UTF-8 -d out $(find src -name "*.java"))'
   exit 1
 fi
-exec java -cp out br.com.petshop.apresentacao.Main
+exec java -cp out br.com.petshop.ui.Main
