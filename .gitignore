@@ -1,0 +1,22 @@
+# Java
+*.class
+out/
+bin/
+build/
+target/
+*.jar
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Dados gerados pela aplicação
+*.dat
